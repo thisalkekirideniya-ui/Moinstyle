@@ -37,26 +37,33 @@ export default function Photo({
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [`-${parallax}%`, `${parallax}%`])
 
+  // The outer frame is never clipped, so it is what watches the viewport: some mobile
+  // browsers treat a fully clipped element as off-screen, and the wipe would never start.
   return (
     <motion.div
       ref={ref}
-      className={`group relative overflow-hidden bg-neutral-900 ${className}`}
-      initial={reveal ? { clipPath: 'inset(100% 0% 0% 0%)' } : false}
-      whileInView={reveal ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined}
+      className={`group relative overflow-hidden ${className}`}
+      initial={reveal ? 'hidden' : false}
+      whileInView={reveal ? 'shown' : undefined}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 1.4, ease: luxe }}
     >
       <motion.div
-        className="absolute inset-0"
-        style={{ y, scale: parallax ? 1 + (parallax * 2.2) / 100 : 1 }}
+        className="absolute inset-0 overflow-hidden bg-neutral-900"
+        variants={{ hidden: { clipPath: 'inset(100% 0% 0% 0%)' }, shown: { clipPath: 'inset(0% 0% 0% 0%)' } }}
+        transition={{ duration: 1.4, ease: luxe }}
       >
-        <Picture
-          name={name}
-          alt={alt}
-          sizes={sizes}
-          priority={priority}
-          className={`size-full ${hover ? 'zoom-hover' : ''} ${imageClassName}`}
-        />
+        <motion.div
+          className="absolute inset-0"
+          style={{ y, scale: parallax ? 1 + (parallax * 2.2) / 100 : 1 }}
+        >
+          <Picture
+            name={name}
+            alt={alt}
+            sizes={sizes}
+            priority={priority}
+            className={`size-full ${hover ? 'zoom-hover' : ''} ${imageClassName}`}
+          />
+        </motion.div>
       </motion.div>
     </motion.div>
   )
