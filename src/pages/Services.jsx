@@ -31,13 +31,13 @@ function Category({ service, index }) {
             <Photo name={second} alt={service.alts[1]} sizes="20vw" hover className="aspect-3/4" />
           </div>
           <Photo name={third} alt={service.alts[2]} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 aspect-[16/8]" />
-          {fourth && <Photo name={fourth} alt={service.alts[3]} sizes="(min-width: 1024px) 20vw, 50vw" hover className="col-span-3 hidden aspect-3/4 sm:block" />}
+          {fourth && <Photo name={fourth} alt={service.alts[3]} sizes="(min-width: 1024px) 20vw, 50vw" hover className="col-span-3 aspect-3/4" />}
           {fifth && (
-            <div className="col-span-3 hidden flex-col justify-center sm:flex">
+            <div className="col-span-3 flex flex-col justify-center">
               <Photo name={fifth} alt={service.alts[4]} sizes="(min-width: 1024px) 20vw, 50vw" hover className="aspect-square" />
             </div>
           )}
-          {sixth && <Photo name={sixth} alt={service.alts[5]} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 hidden aspect-video sm:block" />}
+          {sixth && <Photo name={sixth} alt={service.alts[5]} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 aspect-video" />}
         </div>
 
         <div className={`lg:sticky lg:top-40 lg:col-span-5 ${dark ? 'lg:order-1' : ''}`}>

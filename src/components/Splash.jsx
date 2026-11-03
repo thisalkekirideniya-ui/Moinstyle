@@ -7,11 +7,15 @@ import { luxe, soft } from './Motion.jsx'
 const HOLD = 2.5 // seconds the logo plays before the curtains open
 const MAX_WAIT = 2000 // extra ms to wait on a slow connection
 
-const preload = (src) =>
+// Loads the first hero photo at the same size the hero will pick (phones get the
+// smaller file), so the splash never waits on a download the page won't use.
+const preload = (name) =>
   new Promise((resolve) => {
     const image = new Image()
     image.onload = image.onerror = resolve
-    image.src = src
+    image.sizes = '100vw'
+    image.srcset = `/images/${name}-800.webp 800w, /images/${name}.webp 1600w`
+    image.src = `/images/${name}.webp`
   })
 
 export default function Splash({ onReveal, onDone }) {
@@ -24,15 +28,17 @@ export default function Splash({ onReveal, onDone }) {
 
   useEffect(() => {
     let live = true
-    const assets = Promise.all([
-      document.fonts?.ready,
-      ...heroSlides.map((slide) => preload(`/images/${slide.name}.webp`)),
-    ])
+    const assets = Promise.all([document.fonts?.ready, preload(heroSlides[0].name)])
     const timeout = new Promise((resolve) => setTimeout(resolve, HOLD * 1000 + MAX_WAIT))
     const played = new Promise((resolve) => setTimeout(resolve, reduced ? 300 : HOLD * 1000))
-    const controls = animate(progress, 100, { duration: reduced ? 0.3 : HOLD, ease: [0.45, 0, 0.2, 1] })
+    // Count to 90 while the logo plays; the last stretch waits for the photo.
+    let controls = animate(progress, 90, { duration: reduced ? 0.3 : HOLD, ease: [0.45, 0, 0.2, 1] })
 
-    Promise.all([played, Promise.race([assets, timeout])]).then(() => {
+    Promise.all([played, Promise.race([assets, timeout])]).then(async () => {
+      if (!live) return
+      controls.stop()
+      controls = animate(progress, 100, { duration: reduced ? 0 : 0.35, ease: 'easeOut' })
+      await controls
       if (!live) return
       setLeaving(true)
       setTimeout(() => live && onReveal(), reduced ? 0 : 450)
@@ -57,7 +63,7 @@ export default function Splash({ onReveal, onDone }) {
         transition={{ duration: 0.5, ease: soft }}
       >
         <div className="relative size-[clamp(112px,20vh,180px)]">
-          <svg viewBox="0 0 100 100" className="absolute -inset-[9%] -rotate-90" fill="none" aria-hidden>
+          <svg viewBox="0 0 100 100" className="absolute top-[-9%] left-[-9%] size-[118%] -rotate-90" fill="none" aria-hidden>
             <motion.circle
               cx="50"
               cy="50"
