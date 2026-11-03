@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react'
+import { animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
 import { Mark, Name, Script } from './Logo.jsx'
 import { heroSlides } from '../sections/Hero.jsx'
 import { luxe, soft } from './Motion.jsx'
@@ -18,8 +18,9 @@ const preload = (name) =>
     image.src = `/images/${name}.webp`
   })
 
+// Plays in full on every device, even when the phone asks for reduced motion
+// (many Android phones do this in battery saver), so mobile matches desktop.
 export default function Splash({ onReveal, onDone }) {
-  const reduced = useReducedMotion()
   const [leaving, setLeaving] = useState(false)
   const [percent, setPercent] = useState(0)
   const progress = useMotionValue(0)
@@ -30,25 +31,25 @@ export default function Splash({ onReveal, onDone }) {
     let live = true
     const assets = Promise.all([document.fonts?.ready, preload(heroSlides[0].name)])
     const timeout = new Promise((resolve) => setTimeout(resolve, HOLD * 1000 + MAX_WAIT))
-    const played = new Promise((resolve) => setTimeout(resolve, reduced ? 300 : HOLD * 1000))
+    const played = new Promise((resolve) => setTimeout(resolve, HOLD * 1000))
     // Count to 90 while the logo plays; the last stretch waits for the photo.
-    let controls = animate(progress, 90, { duration: reduced ? 0.3 : HOLD, ease: [0.45, 0, 0.2, 1] })
+    let controls = animate(progress, 90, { duration: HOLD, ease: [0.45, 0, 0.2, 1] })
 
     Promise.all([played, Promise.race([assets, timeout])]).then(async () => {
       if (!live) return
       controls.stop()
-      controls = animate(progress, 100, { duration: reduced ? 0 : 0.35, ease: 'easeOut' })
+      controls = animate(progress, 100, { duration: 0.35, ease: 'easeOut' })
       await controls
       if (!live) return
       setLeaving(true)
-      setTimeout(() => live && onReveal(), reduced ? 0 : 450)
-      setTimeout(() => live && onDone(), reduced ? 200 : 1350)
+      setTimeout(() => live && onReveal(), 450)
+      setTimeout(() => live && onDone(), 1350)
     })
     return () => {
       live = false
       controls.stop()
     }
-  }, [onDone, onReveal, progress, reduced])
+  }, [onDone, onReveal, progress])
 
   const panel = { duration: 1.15, ease: luxe }
 

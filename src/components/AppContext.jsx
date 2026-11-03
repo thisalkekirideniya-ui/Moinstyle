@@ -10,7 +10,6 @@ export function AppProvider({ children }) {
   const lenis = useRef(null)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const instance = new Lenis({ lerp: 0.09, autoRaf: true })
     lenis.current = instance
     return () => {
