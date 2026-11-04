@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.jsx'
 import Button from '../components/Button.jsx'
 import Icon from '../components/Icons.jsx'
 import Photo from '../components/Photo.jsx'
-import { FadeUp, SectionHeading, Stagger, StaggerItem, soft } from '../components/Motion.jsx'
+import { SectionHeading, Stagger, StaggerItem, Wipe, soft } from '../components/Motion.jsx'
 import usePageTitle from '../components/usePageTitle.js'
 import { services } from '../data/content.js'
 import { hasRealPhone, site, socials } from '../data/site.js'
@@ -13,12 +13,18 @@ import { hasRealPhone, site, socials } from '../data/site.js'
 const mapSrc = site.mapEmbedUrl
   || `https://maps.google.com/maps?q=${encodeURIComponent(`${site.name}, ${site.country}`)}&z=15&output=embed`
 
-const blank ={ name: '', phone: '', service: '', date: '', message: '' }
+// Form rows slide in one after another.
+const row = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: soft } },
+}
+
+const blank = { name: '', phone: '', service: '', date: '', message: '' }
 
 // The label sits inside the field, then floats up on focus or once there's a value.
 function Field({ label, as: Tag = 'input', floated = false, className = '', ...props }) {
   return (
-    <label className={`relative block ${className}`}>
+    <motion.label variants={row} className={`relative block ${className}`}>
       <Tag {...props} placeholder=" " className="field peer" />
       <span
         className={`pointer-events-none absolute left-0 text-ash transition-all duration-300 ease-luxe peer-focus:top-0 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs ${
@@ -27,7 +33,7 @@ function Field({ label, as: Tag = 'input', floated = false, className = '', ...p
       >
         {label}
       </span>
-    </label>
+    </motion.label>
   )
 }
 
@@ -57,7 +63,14 @@ function BookingForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6 sm:grid-cols-2">
+    <motion.form
+      onSubmit={submit}
+      className="grid gap-6 sm:grid-cols-2"
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={{ show: { transition: { staggerChildren: 0.09 } } }}
+    >
       <Field label="Your name" required autoComplete="name" value={form.name} onChange={set('name')} />
       <Field label="Phone number" required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
       <Field label="Service" as="select" floated value={form.service} onChange={set('service')}>
@@ -68,7 +81,7 @@ function BookingForm() {
       </Field>
       <Field label="Preferred date" floated type="date" value={form.date} onChange={set('date')} />
       <Field label="Tell us more" as="textarea" rows={3} className="sm:col-span-2" value={form.message} onChange={set('message')} />
-      <div className="flex flex-wrap items-center gap-6 sm:col-span-2">
+      <motion.div variants={row} className="flex flex-wrap items-center gap-6 sm:col-span-2">
         <Button type="submit">Request booking</Button>
         <AnimatePresence>
           {status !== 'idle' && (
@@ -84,8 +97,8 @@ function BookingForm() {
             </motion.p>
           )}
         </AnimatePresence>
-      </div>
-    </form>
+      </motion.div>
+    </motion.form>
   )
 }
 
@@ -125,7 +138,7 @@ export default function Contact() {
       <section className="grid bg-paper lg:grid-cols-12">
         <div className="gutter py-[clamp(4rem,12vh,7rem)] lg:col-span-7">
           <SectionHeading eyebrow="Appointments" title="Book your visit" text="Fill in your details and we will get back to you to confirm." className="mb-8" />
-          <FadeUp><BookingForm /></FadeUp>
+          <BookingForm />
           {socials.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-6">
               {socials.map(([label, url]) => (
@@ -134,7 +147,7 @@ export default function Contact() {
             </div>
           )}
         </div>
-        <div className="relative min-h-[60vh] bg-ink lg:col-span-5">
+        <Wipe from="right" duration={1.5} className="relative min-h-[60vh] bg-ink lg:col-span-5">
           <iframe
             title="Map to Moin's Style Studio"
             src={mapSrc}
@@ -143,10 +156,10 @@ export default function Contact() {
             allowFullScreen
             className="absolute inset-0 size-full"
           />
-        </div>
+        </Wipe>
       </section>
 
-      <Photo name="studio-03" alt="Long view through the salon" reveal={false} className="h-[50vh]" />
+      <Photo name="studio-03" alt="Long view through the salon" parallax={8} className="h-[50vh]" />
     </>
   )
 }

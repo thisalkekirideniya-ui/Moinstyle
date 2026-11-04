@@ -122,3 +122,27 @@ export function WordScrub({ text, className = '' }) {
     </p>
   )
 }
+
+const wipes = {
+  up: 'inset(100% 0% 0% 0%)',
+  down: 'inset(0% 0% 100% 0%)',
+  left: 'inset(0% 0% 0% 100%)',
+  right: 'inset(0% 100% 0% 0%)',
+}
+
+// Content wipes into view from one side. The outer box watches the viewport and is
+// never clipped itself, so mobile browsers that skip clipped elements still start it.
+// Give the outer box its size (and position) through `className`.
+export function Wipe({ children, className = '', from = 'up', delay = 0, duration = 1.3 }) {
+  return (
+    <motion.div className={className} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.05 }}>
+      <motion.div
+        className="absolute inset-0"
+        variants={{ hidden: { clipPath: wipes[from] }, shown: { clipPath: 'inset(0% 0% 0% 0%)' } }}
+        transition={{ duration, ease: luxe, delay }}
+      >
+        {children}
+      </motion.div>
+    </motion.div>
+  )
+}

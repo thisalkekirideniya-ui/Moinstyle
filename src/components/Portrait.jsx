@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
+import { settle } from './Photo.jsx'
 
 const initialsOf = (name) =>
   name.replace(/^(mr|mrs|ms|miss|dr)\.?\s+/i, '').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
@@ -11,7 +13,8 @@ export default function Portrait({ photo, name, className = '' }) {
   return (
     <div className={`relative overflow-hidden bg-neutral-900 ${className}`}>
       {show ? (
-        <img
+        <motion.img
+          variants={settle}
           src={/\.\w+$/.test(photo) ? `/images/team/${photo}` : `/images/${photo}-800.webp`}
           alt={name}
           loading="lazy"

@@ -20,7 +20,9 @@ function Pages() {
   const { scrollTop } = useApp()
 
   return (
-    <AnimatePresence mode="wait" initial={false} onExitComplete={scrollTop}>
+    // No `initial={false}` here: it would also switch off the entrance animations of
+    // every element on the first page a visitor lands on. The splash hides this curtain.
+    <AnimatePresence mode="wait" onExitComplete={scrollTop}>
       <motion.div key={location.pathname}>
         <motion.div
           aria-hidden

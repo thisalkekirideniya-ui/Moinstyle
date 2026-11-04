@@ -5,9 +5,25 @@ import { luxe } from './Motion.jsx'
 const srcFor = (name) => `/images/${name}.webp`
 const srcSetFor = (name) => `/images/${name}-800.webp 800w, /images/${name}.webp 1600w`
 
-export function Picture({ name, alt = '', className = '', sizes = '100vw', priority = false, style }) {
+// How a photo settles as it appears: it starts slightly zoomed in and eases back.
+export const settle = {
+  hidden: { scale: 1.22 },
+  shown: { scale: 1, transition: { duration: 1.8, ease: luxe } },
+}
+
+// `animated`: 'self' runs the settle when the image itself scrolls into view;
+// 'inherit' follows a parent that switches between 'hidden' and 'shown'.
+export function Picture({ name, alt = '', className = '', sizes = '100vw', priority = false, style, animated }) {
+  const Tag = animated ? motion.img : 'img'
+  const motionProps =
+    animated === 'self'
+      ? { variants: settle, initial: 'hidden', whileInView: 'shown', viewport: { once: true, amount: 0.05 } }
+      : animated === 'inherit'
+        ? { variants: settle }
+        : {}
   return (
-    <img
+    <Tag
+      {...motionProps}
       src={srcFor(name)}
       srcSet={srcSetFor(name)}
       sizes={sizes}
@@ -61,6 +77,7 @@ export default function Photo({
             alt={alt}
             sizes={sizes}
             priority={priority}
+            animated={reveal ? 'inherit' : undefined}
             className={`size-full ${hover ? 'zoom-hover' : ''} ${imageClassName}`}
           />
         </motion.div>

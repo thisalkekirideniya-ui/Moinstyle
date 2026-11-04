@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import { site } from '../data/site.js'
+import { soft } from './Motion.jsx'
 
 const glyphs = {
   Instagram: (
@@ -28,24 +30,36 @@ const links = [
 
 export default function SocialIcons({ className = '' }) {
   return (
-    <ul className={`flex gap-3 ${className}`}>
+    <motion.ul
+      className={`flex gap-3 ${className}`}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true }}
+      variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 0.3 } } }}
+    >
       {links.map(([label, url]) => {
         const Tag = url ? 'a' : 'span'
         return (
-          <li key={label}>
+          <motion.li
+            key={label}
+            variants={{
+              hidden: { opacity: 0, scale: 0.5, y: 10 },
+              show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.6, ease: soft } },
+            }}
+          >
             <Tag
               {...(url ? { href: url, target: '_blank', rel: 'noreferrer' } : {})}
               aria-label={label}
               title={label}
-              className="grid size-10 place-items-center rounded-full border border-paper/25 text-paper/80 transition-colors duration-300 hover:border-paper hover:bg-paper hover:text-ink"
+              className="grid size-10 place-items-center rounded-full border border-paper/25 text-paper/80 transition duration-300 hover:-translate-y-1 hover:border-paper hover:bg-paper hover:text-ink"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]" aria-hidden>
                 {glyphs[label]}
               </svg>
             </Tag>
-          </li>
+          </motion.li>
         )
       })}
-    </ul>
+    </motion.ul>
   )
 }

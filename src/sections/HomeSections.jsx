@@ -5,7 +5,7 @@ import Button from '../components/Button.jsx'
 import Icon from '../components/Icons.jsx'
 import Photo, { Picture } from '../components/Photo.jsx'
 import RotatingBadge from '../components/RotatingBadge.jsx'
-import { FadeUp, SectionHeading, Stagger, StaggerItem, soft } from '../components/Motion.jsx'
+import { FadeUp, RevealLines, SectionHeading, Stagger, StaggerItem, Wipe, soft } from '../components/Motion.jsx'
 import { services } from '../data/content.js'
 import { site } from '../data/site.js'
 
@@ -57,13 +57,16 @@ export function ServiceGrid() {
       <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {services.map((service) => (
           <StaggerItem key={service.slug}>
-            <Link to={`/services#${service.slug}`} className="group relative block aspect-4/5 overflow-hidden bg-neutral-900">
-              <Picture
-                name={service.cover}
-                alt=""
-                sizes="(min-width: 1024px) 25vw, 50vw"
-                className="zoom-hover size-full object-cover object-top"
-              />
+            <Link to={`/services#${service.slug}`} className="group relative block aspect-4/5 overflow-hidden">
+              <Wipe className="absolute inset-0">
+                <Picture
+                  name={service.cover}
+                  alt=""
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  animated="inherit"
+                  className="zoom-hover size-full object-cover object-top"
+                />
+              </Wipe>
               <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:opacity-70" />
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                 <h3 className="display display-lg">{service.name}</h3>
@@ -186,9 +189,9 @@ export function TrendingLooks() {
           {looks.map(([name, label]) => (
             <StaggerItem key={name} className="w-[62vw] shrink-0 snap-start sm:w-[34vw] lg:w-[22vw]">
               <div className="group">
-                <div className="aspect-3/4 overflow-hidden bg-neutral-200">
-                  <Picture name={name} alt={label} sizes="(min-width: 1024px) 22vw, 62vw" className="zoom-hover size-full object-cover" />
-                </div>
+                <Wipe className="relative aspect-3/4 overflow-hidden">
+                  <Picture name={name} alt={label} sizes="(min-width: 1024px) 22vw, 62vw" animated="inherit" className="zoom-hover size-full object-cover" />
+                </Wipe>
                 <p className="display display-md mt-3">{label}</p>
               </div>
             </StaggerItem>
@@ -241,14 +244,18 @@ const offers = [
 export function ForHerHim() {
   return (
     <section className="grid bg-paper md:grid-cols-2">
-      {offers.map((offer) => (
-        <Link key={offer.title} to={offer.to} className="group relative block h-[62svh] overflow-hidden md:h-[80svh]">
-          <Picture name={offer.image} alt={offer.alt} sizes="(min-width: 768px) 50vw, 100vw" className="zoom-hover absolute inset-0 size-full object-cover object-top" />
-          <div className="absolute inset-0 bg-linear-to-t from-ink/75 via-transparent to-transparent" />
+      {offers.map((offer, index) => (
+        <Link key={offer.title} to={offer.to} className="group relative block h-[62svh] overflow-hidden bg-ink md:h-[80svh]">
+          <Wipe from={index === 0 ? 'right' : 'left'} duration={1.5} className="absolute inset-0">
+            <Picture name={offer.image} alt={offer.alt} sizes="(min-width: 768px) 50vw, 100vw" animated="inherit" className="zoom-hover size-full object-cover object-top" />
+            <div className="absolute inset-0 bg-linear-to-t from-ink/75 via-transparent to-transparent" />
+          </Wipe>
           <div className="absolute bottom-8 left-[clamp(1rem,4vw,3.5rem)] text-paper">
-            <h2 className="display display-xl">{offer.title}</h2>
-            <p className="mt-1 text-paper/85">{offer.text}</p>
-            <span className="eyebrow mt-4 block transition-transform duration-500 group-hover:translate-x-2">Explore →</span>
+            <RevealLines lines={[offer.title]} delay={0.5} className="display display-xl" />
+            <FadeUp delay={0.7} y={16}>
+              <p className="mt-1 text-paper/85">{offer.text}</p>
+              <span className="eyebrow mt-4 block transition-transform duration-500 group-hover:translate-x-2">Explore →</span>
+            </FadeUp>
           </div>
         </Link>
       ))}
@@ -273,8 +280,10 @@ export function RecentWork() {
       <Stagger gap={0.06} className="grid grid-flow-dense auto-rows-[38vw] grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[17vw] lg:grid-cols-4">
         {mosaic.map(([name, alt, span]) => (
           <StaggerItem key={name} className={span}>
-            <Link to="/gallery" className="group relative block size-full overflow-hidden bg-neutral-200">
-              <Picture name={name} alt={alt} sizes="(min-width: 1024px) 50vw, 100vw" className="zoom-hover size-full object-cover" />
+            <Link to="/gallery" className="group relative block size-full overflow-hidden">
+              <Wipe className="absolute inset-0">
+                <Picture name={name} alt={alt} sizes="(min-width: 1024px) 50vw, 100vw" animated="inherit" className="zoom-hover size-full object-cover" />
+              </Wipe>
               <div className="absolute inset-0 grid place-items-center bg-ink/0 text-paper opacity-0 transition duration-500 group-hover:bg-ink/35 group-hover:opacity-100">
                 <span className="eyebrow">View</span>
               </div>
