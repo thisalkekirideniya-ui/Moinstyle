@@ -6,11 +6,11 @@ import Icon from '../components/Icons.jsx'
 import Photo from '../components/Photo.jsx'
 import { SectionHeading, Stagger, StaggerItem, Wipe, soft } from '../components/Motion.jsx'
 import usePageTitle from '../components/usePageTitle.js'
-import { services } from '../data/content.js'
-import { hasRealPhone, site, socials } from '../data/site.js'
+import { useContent } from '../components/ContentContext.jsx'
+import { hasRealPhone, hoursText, socialsOf, telHref, whatsappDigits } from '../data/helpers.js'
 
-// Use the exact Google embed link once it's set in site.js; until then, search by name.
-const mapSrc = site.mapEmbedUrl
+// Use the exact Google embed link once it's set in the admin panel; until then, search by name.
+const mapSrcFor = (site) => site.mapEmbedUrl
   || `https://maps.google.com/maps?q=${encodeURIComponent(`${site.name}, ${site.country}`)}&z=15&output=embed`
 
 // Form rows slide in one after another.
@@ -38,15 +38,37 @@ function Field({ label, as: Tag = 'input', floated = false, className = '', ...p
 }
 
 function BookingForm() {
+  const { site, services, pages } = useContent()
+  const booking = pages.contact.booking
   const [form, setForm] = useState(blank)
   const [status, setStatus] = useState('idle')
 
   const set = (field) => (event) => setForm({ ...form, [field]: event.target.value })
 
-  const submit = (event) => {
+  // Every request is saved to the admin panel's Bookings inbox. If a WhatsApp number
+  // is set, the request also opens in WhatsApp, ready to send.
+  const submit = async (event) => {
     event.preventDefault()
-    if (!site.whatsapp) {
-      setStatus('offline')
+    if (status === 'sending') return
+    const whatsapp = whatsappDigits(site)
+    // Open the WhatsApp tab straight away: browsers block pop-ups opened after a wait.
+    const tab = whatsapp ? window.open('', '_blank') : null
+    if (tab) tab.opener = null
+    setStatus('sending')
+    let saved = false
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      saved = response.ok
+    } catch {
+      saved = false
+    }
+    if (!whatsapp) {
+      setStatus(saved ? 'saved' : 'offline')
+      if (saved) setForm(blank)
       return
     }
     const message = [
@@ -57,7 +79,9 @@ function BookingForm() {
       form.date && `Preferred date: ${form.date}`,
       form.message && `Notes: ${form.message}`,
     ].filter(Boolean).join('\n')
-    window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`, '_blank', 'noopener')
+    const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`
+    if (tab) tab.location.href = url
+    else window.open(url, '_blank', 'noopener')
     setStatus('sent')
     setForm(blank)
   }
@@ -76,15 +100,15 @@ function BookingForm() {
       <Field label="Service" as="select" floated value={form.service} onChange={set('service')}>
         <option value="">Choose a service</option>
         {services.map((service) => (
-          <option key={service.slug} value={service.name}>{service.name}</option>
+          <option key={service.slug || service.name} value={service.name}>{service.name}</option>
         ))}
       </Field>
       <Field label="Preferred date" floated type="date" value={form.date} onChange={set('date')} />
       <Field label="Tell us more" as="textarea" rows={3} className="sm:col-span-2" value={form.message} onChange={set('message')} />
       <motion.div variants={row} className="flex flex-wrap items-center gap-6 sm:col-span-2">
-        <Button type="submit">Request booking</Button>
+        <Button type="submit">{status === 'sending' ? 'Sending…' : booking.buttonLabel}</Button>
         <AnimatePresence>
-          {status !== 'idle' && (
+          {status !== 'idle' && status !== 'sending' && (
             <motion.p
               role="status"
               className="text-sm text-ash"
@@ -93,7 +117,8 @@ function BookingForm() {
               transition={{ duration: 0.5, ease: soft }}
             >
               {status === 'sent' && 'Thank you. Your request has opened in WhatsApp, ready to send.'}
-              {status === 'offline' && 'Online booking is being set up. Please call the studio to book.'}
+              {status === 'saved' && booking.successMessage}
+              {status === 'offline' && 'Sorry, we could not send your request just now. Please call the studio to book.'}
             </motion.p>
           )}
         </AnimatePresence>
@@ -104,17 +129,20 @@ function BookingForm() {
 
 export default function Contact() {
   usePageTitle('Contact')
+  const { site, pages } = useContent()
+  const page = pages.contact
+  const socials = socialsOf(site)
 
   const details = [
     { icon: 'pin', label: 'Visit', value: site.address },
-    { icon: 'phone', label: 'Call', value: site.phone, href: hasRealPhone ? `tel:${site.phone.replace(/\s/g, '')}` : undefined },
+    { icon: 'phone', label: 'Call', value: site.phone, href: hasRealPhone(site.phone) ? telHref(site.phone) : undefined },
     { icon: 'mail', label: 'Email', value: site.email, href: `mailto:${site.email}` },
-    { icon: 'clock', label: 'Hours', value: site.hours.map((row) => row.time).join(', ') },
+    { icon: 'clock', label: 'Hours', value: hoursText(site) },
   ]
 
   return (
     <>
-      <PageHero eyebrow="Contact" title="Let's get you booked" text="Send a request, call the studio, or drop in and say hello." image="studio-04" alt="Warm brick-walled room in the studio" />
+      <PageHero {...page.hero} />
 
       <section className="bg-ink text-paper">
         <Stagger className="grid gap-px bg-paper/15 sm:grid-cols-2 lg:grid-cols-4">
@@ -137,7 +165,7 @@ export default function Contact() {
 
       <section className="grid bg-paper lg:grid-cols-12">
         <div className="gutter py-[clamp(4rem,12vh,7rem)] lg:col-span-7">
-          <SectionHeading eyebrow="Appointments" title="Book your visit" text="Fill in your details and we will get back to you to confirm." className="mb-8" />
+          <SectionHeading eyebrow={page.booking.eyebrow} title={page.booking.title} text={page.booking.text} className="mb-8" />
           <BookingForm />
           {socials.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-6">
@@ -149,8 +177,8 @@ export default function Contact() {
         </div>
         <Wipe from="right" duration={1.5} className="relative min-h-[60vh] bg-ink lg:col-span-5">
           <iframe
-            title="Map to Moin's Style Studio"
-            src={mapSrc}
+            title={`Map to ${site.name}`}
+            src={mapSrcFor(site)}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
@@ -159,7 +187,7 @@ export default function Contact() {
         </Wipe>
       </section>
 
-      <Photo name="studio-03" alt="Long view through the salon" parallax={8} className="h-[50vh]" />
+      {page.bottomImage?.name && <Photo name={page.bottomImage.name} alt={page.bottomImage.alt} parallax={8} className="h-[50vh]" />}
     </>
   )
 }

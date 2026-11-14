@@ -1,9 +1,8 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { luxe } from './Motion.jsx'
+import { imageSrc, imageSrcSet } from '../data/helpers.js'
 
-const srcFor = (name) => `/images/${name}.webp`
-const srcSetFor = (name) => `/images/${name}-800.webp 800w, /images/${name}.webp 1600w`
 
 // How a photo settles as it appears: it starts slightly zoomed in and eases back.
 export const settle = {
@@ -24,8 +23,8 @@ export function Picture({ name, alt = '', className = '', sizes = '100vw', prior
   return (
     <Tag
       {...motionProps}
-      src={srcFor(name)}
-      srcSet={srcSetFor(name)}
+      src={imageSrc(name)}
+      srcSet={imageSrcSet(name)}
       sizes={sizes}
       alt={alt}
       style={style}

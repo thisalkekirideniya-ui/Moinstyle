@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { SectionHeading, soft } from './Motion.jsx'
-import { feedback } from '../data/content.js'
+import { useContent } from './ContentContext.jsx'
 
 const AUTOPLAY_MS = 7000
 
@@ -12,18 +12,22 @@ const Star = () => (
 )
 
 export default function Testimonials() {
+  const { reviews } = useContent()
+  const feedback = reviews.items
   const [[index, direction], setSlide] = useState([0, 1])
   const [paused, setPaused] = useState(false)
 
   const go = (by) => setSlide(([current]) => [(current + by + feedback.length) % feedback.length, by])
 
   useEffect(() => {
-    if (paused) return
+    if (paused || feedback.length < 2) return
     const timer = setTimeout(() => go(1), AUTOPLAY_MS)
     return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, paused])
 
-  const item = feedback[index]
+  if (!feedback.length) return null
+  const item = feedback[Math.min(index, feedback.length - 1)]
   const arrow = 'grid size-12 place-items-center rounded-full border border-paper/30 transition-colors duration-300 hover:bg-paper hover:text-ink'
 
   return (
@@ -32,9 +36,9 @@ export default function Testimonials() {
         <div className="lg:col-span-4">
           <SectionHeading
             dark
-            eyebrow="Client feedback"
-            title="Loved by our clients"
-            text="What our guests say after a visit to the studio."
+            eyebrow={reviews.eyebrow}
+            title={reviews.title}
+            text={reviews.text}
             className="mb-8"
           />
           <div className="flex gap-3">
@@ -65,12 +69,12 @@ export default function Testimonials() {
               transition={{ duration: 0.6, ease: soft }}
             >
               <div className="mb-5 flex gap-1" role="img" aria-label={`Rated ${item.rating} out of 5`}>
-                {Array.from({ length: item.rating }, (_, i) => <Star key={i} />)}
+                {Array.from({ length: Math.max(0, Math.min(5, Number(item.rating) || 0)) }, (_, i) => <Star key={i} />)}
               </div>
               <blockquote className="display display-lg leading-snug">{item.quote}</blockquote>
               <figcaption className="mt-7 flex items-center gap-4">
                 <span className="display grid size-12 place-items-center rounded-full border border-paper/40 text-lg">
-                  {item.name.charAt(0)}
+                  {(item.name || '').charAt(0)}
                 </span>
                 <span>
                   <span className="block">{item.name}</span>
@@ -83,7 +87,7 @@ export default function Testimonials() {
           <div className="mt-8 flex gap-2">
             {feedback.map((entry, i) => (
               <button
-                key={entry.quote}
+                key={i}
                 type="button"
                 aria-label={`Show review ${i + 1}`}
                 aria-current={i === index || undefined}

@@ -5,57 +5,19 @@ import RotatingBadge from '../components/RotatingBadge.jsx'
 import { useApp } from '../components/AppContext.jsx'
 import { Picture } from '../components/Photo.jsx'
 import { luxe, soft } from '../components/Motion.jsx'
-
-export const heroSlides = [
-  {
-    name: 'hair-02',
-    tab: 'Hair',
-    position: '60% 30%',
-    alt: 'Stylist blow drying a client in the salon',
-    eyebrow: 'Hair & colour',
-    lines: ['Hair that turns', 'heads, every day'],
-    text: 'Cuts, colour and care from one of Sri Lanka\'s most loved salons.',
-    to: '/services#hair',
-  },
-  {
-    name: 'bride-01',
-    tab: 'Bridal',
-    position: '50% 17%',
-    alt: 'Bride in a red and gold saree',
-    eyebrow: 'Bridal dressing',
-    lines: ['Your most beautiful', 'day starts here'],
-    text: 'Complete bridal hair, makeup and dressing for every tradition.',
-    to: '/services#bridal',
-  },
-  {
-    name: 'skin-01',
-    tab: 'Skin',
-    position: '50% 40%',
-    alt: 'Facial treatment in the salon',
-    eyebrow: 'Skin & beauty',
-    lines: ['Time to relax,', 'glow and unwind'],
-    text: 'Facials, nails and beauty treatments made for quiet moments.',
-    to: '/services#skin',
-  },
-  {
-    name: 'men-05',
-    tab: 'Grooming',
-    position: '50% 28%',
-    alt: 'Barber styling a client',
-    eyebrow: 'For gentlemen',
-    lines: ['Sharp cuts,', 'clean grooming'],
-    text: 'Haircuts, beard work and hot towel shaves done with care.',
-    to: '/services#men',
-  },
-]
+import { useContent } from '../components/ContentContext.jsx'
 
 const SLIDE_MS = 6500
 const spring = { stiffness: 60, damping: 20 }
 
 export default function Hero() {
+  const { pages } = useContent()
+  const hero = pages.home.hero
+  const heroSlides = hero.slides
   const { ready } = useApp()
   const [step, setStep] = useState(0)
-  const index = step % heroSlides.length
+  const count = Math.max(heroSlides.length, 1)
+  const index = step % count
   const slide = heroSlides[index]
 
   // The photograph leans gently away from the pointer.
@@ -67,12 +29,14 @@ export default function Hero() {
   }
 
   useEffect(() => {
-    if (!ready) return
+    if (!ready || count < 2) return
     const timer = setTimeout(() => setStep((value) => value + 1), SLIDE_MS)
     return () => clearTimeout(timer)
-  }, [ready, step])
+  }, [ready, step, count])
 
-  const show = (i) => setStep((value) => value + ((i - index + heroSlides.length) % heroSlides.length || heroSlides.length))
+  const show = (i) => setStep((value) => value + ((i - index + count) % count || count))
+
+  if (!slide) return null
 
   return (
     <section onMouseMove={lean} className="relative h-svh min-h-[640px] overflow-hidden bg-ink text-paper">
@@ -121,7 +85,7 @@ export default function Hero() {
                 </motion.p>
                 <h1 className="display display-hero" aria-label={slide.lines.join(' ')}>
                   {slide.lines.map((line, i) => (
-                    <span key={line} aria-hidden className="block overflow-hidden pb-[0.1em]">
+                    <span key={i} aria-hidden className="block overflow-hidden pb-[0.1em]">
                       <motion.span
                         className="block"
                         variants={{
@@ -153,8 +117,8 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: soft, delay: 0.8 }}
             >
-              <Button to="/contact" tone="solid">Book appointment</Button>
-              <Button to={slide.to} tone="dark">Discover</Button>
+              <Button to="/contact" tone="solid">{hero.primaryLabel}</Button>
+              {slide.to && <Button to={slide.to} tone="dark">{hero.secondaryLabel}</Button>}
             </motion.div>
           </div>
         )}
@@ -170,14 +134,15 @@ export default function Hero() {
       </motion.div>
 
       <motion.div
-        className="gutter absolute inset-x-0 bottom-6 grid grid-cols-4 gap-3 sm:gap-6"
+        className="gutter absolute inset-x-0 bottom-6 grid gap-3 sm:gap-6"
+        style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
         initial={{ opacity: 0, y: 16 }}
         animate={ready ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.9, ease: soft, delay: 1 }}
       >
         {heroSlides.map((item, i) => (
           <button
-            key={item.name}
+            key={i}
             type="button"
             aria-label={`Show ${item.tab}`}
             aria-current={i === index || undefined}

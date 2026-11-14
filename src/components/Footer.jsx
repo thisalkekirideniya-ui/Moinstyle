@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { hasRealPhone, nav, site } from '../data/site.js'
-import { services } from '../data/content.js'
+import { hasRealPhone, telHref } from '../data/helpers.js'
+import { useContent } from './ContentContext.jsx'
 import { Mark, Name } from './Logo.jsx'
 import SocialIcons from './SocialIcons.jsx'
 import { motion } from 'motion/react'
@@ -9,6 +9,7 @@ import { Stagger, StaggerItem, luxe } from './Motion.jsx'
 const Heading = ({ children }) => <h2 className="eyebrow mb-4 text-paper/50">{children}</h2>
 
 export default function Footer() {
+  const { nav, site, services } = useContent()
   return (
     <footer className="gutter bg-ink pt-10 pb-6 sm:pt-16 text-sm text-paper">
       <motion.div
@@ -31,12 +32,12 @@ export default function Footer() {
         <StaggerItem>
           <Heading>Visit</Heading>
           <p className="leading-relaxed text-paper/80">{site.address}</p>
-          {site.hours.map((row) => (
-            <p key={row.days} className="mt-1 text-paper/60">{row.days}: {row.time}</p>
+          {site.hours.map((row, i) => (
+            <p key={i} className="mt-1 text-paper/60">{row.days}: {row.time}</p>
           ))}
           <p className="mt-3 text-paper/80">
-            {hasRealPhone ? (
-              <a className="link-line" href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
+            {hasRealPhone(site.phone) ? (
+              <a className="link-line" href={telHref(site.phone)}>{site.phone}</a>
             ) : (
               site.phone
             )}

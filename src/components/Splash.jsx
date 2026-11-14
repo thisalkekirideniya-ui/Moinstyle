@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
 import { Mark, Name, Script } from './Logo.jsx'
-import { heroSlides } from '../sections/Hero.jsx'
+import { useContent } from './ContentContext.jsx'
 import { luxe, soft } from './Motion.jsx'
+import { imageSrc, imageSrcSet } from '../data/helpers.js'
 
 const HOLD = 2.5 // seconds the logo plays before the curtains open
 const MAX_WAIT = 2000 // extra ms to wait on a slow connection
@@ -14,13 +15,15 @@ const preload = (name) =>
     const image = new Image()
     image.onload = image.onerror = resolve
     image.sizes = '100vw'
-    image.srcset = `/images/${name}-800.webp 800w, /images/${name}.webp 1600w`
-    image.src = `/images/${name}.webp`
+    image.srcset = imageSrcSet(name)
+    image.src = imageSrc(name)
   })
 
 // Plays in full on every device, even when the phone asks for reduced motion
 // (many Android phones do this in battery saver), so mobile matches desktop.
 export default function Splash({ onReveal, onDone }) {
+  const { site, pages } = useContent()
+  const firstSlide = pages.home.hero.slides[0]?.name
   const [leaving, setLeaving] = useState(false)
   const [percent, setPercent] = useState(0)
   const progress = useMotionValue(0)
@@ -29,7 +32,7 @@ export default function Splash({ onReveal, onDone }) {
 
   useEffect(() => {
     let live = true
-    const assets = Promise.all([document.fonts?.ready, preload(heroSlides[0].name)])
+    const assets = Promise.all([document.fonts?.ready, firstSlide ? preload(firstSlide) : null])
     const timeout = new Promise((resolve) => setTimeout(resolve, HOLD * 1000 + MAX_WAIT))
     const played = new Promise((resolve) => setTimeout(resolve, HOLD * 1000))
     // Count to 90 while the logo plays; the last stretch waits for the photo.
@@ -49,12 +52,13 @@ export default function Splash({ onReveal, onDone }) {
       live = false
       controls.stop()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onDone, onReveal, progress])
 
   const panel = { duration: 1.15, ease: luxe }
 
   return (
-    <div className="fixed inset-0 z-[100] text-paper" role="status" aria-label="Loading Moin's Style Studio">
+    <div className="fixed inset-0 z-[100] text-paper" role="status" aria-label={`Loading ${site.name}`}>
       <motion.div className="absolute inset-x-0 top-0 h-[50.5%] bg-ink" animate={{ y: leaving ? '-100%' : '0%' }} transition={panel} />
       <motion.div className="absolute inset-x-0 bottom-0 h-[50.5%] bg-ink" animate={{ y: leaving ? '100%' : '0%' }} transition={panel} />
 
@@ -111,7 +115,7 @@ export default function Splash({ onReveal, onDone }) {
         animate={{ opacity: leaving ? 0 : 1 }}
         transition={{ duration: 0.3 }}
       >
-        <span className="eyebrow">Sri Lanka</span>
+        <span className="eyebrow">{site.country}</span>
         <span className="display text-2xl tabular-nums text-paper">{percent}</span>
       </motion.div>
       <motion.div

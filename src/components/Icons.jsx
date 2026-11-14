@@ -17,7 +17,7 @@ const paths = {
 export default function Icon({ name, className = 'size-7' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      {paths[name].map((d) => (
+      {(paths[name] || paths.sparkle).map((d) => (
         <motion.path
           key={d}
           d={d}

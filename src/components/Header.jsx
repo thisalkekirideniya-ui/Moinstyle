@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { hasRealPhone, nav, site, socials } from '../data/site.js'
+import { hasRealPhone, socialsOf, telHref } from '../data/helpers.js'
+import { useContent } from './ContentContext.jsx'
 import { useApp } from './AppContext.jsx'
 import { Mark, Name } from './Logo.jsx'
 import { Picture } from './Photo.jsx'
 import { luxe, soft } from './Motion.jsx'
 
 function Menu({ onClose }) {
-  const [active, setActive] = useState(nav[0].image)
+  const { nav, site } = useContent()
+  const socials = socialsOf(site)
+  const [active, setActive] = useState(nav[0]?.image)
 
   return (
     <motion.div
@@ -44,7 +47,7 @@ function Menu({ onClose }) {
         <div className="flex flex-wrap items-end justify-between gap-4 text-sm text-paper/60">
           <p>{site.address}</p>
           <div className="flex flex-wrap gap-5">
-            {hasRealPhone && <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>}
+            {hasRealPhone(site.phone) && <a href={telHref(site.phone)}>{site.phone}</a>}
             {socials.map(([label, url]) => (
               <a key={label} href={url} target="_blank" rel="noreferrer">{label}</a>
             ))}
@@ -53,7 +56,7 @@ function Menu({ onClose }) {
       </div>
       <div className="relative hidden w-[42%] overflow-hidden lg:block">
         <AnimatePresence initial={false}>
-          <motion.div
+          {active && <motion.div
             key={active}
             className="absolute inset-0"
             initial={{ opacity: 0, scale: 1.08 }}
@@ -62,7 +65,7 @@ function Menu({ onClose }) {
             transition={{ duration: 0.9, ease: soft }}
           >
             <Picture name={active} sizes="42vw" className="size-full object-cover" />
-          </motion.div>
+          </motion.div>}
         </AnimatePresence>
       </div>
     </motion.div>
@@ -70,6 +73,7 @@ function Menu({ onClose }) {
 }
 
 export default function Header() {
+  const { nav, site } = useContent()
   const { ready, lockScroll } = useApp()
   const { pathname } = useLocation()
   const { scrollY } = useScroll()
@@ -95,7 +99,7 @@ export default function Header() {
         animate={{ y: ready ? '0%' : '-100%' }}
         transition={{ duration: 0.8, ease: luxe }}
       >
-        <Link to="/" className="flex items-center gap-3" aria-label="Moin's Style Studio, home">
+        <Link to="/" className="flex items-center gap-3" aria-label={`${site.name}, home`}>
           <Mark className="size-10" />
           <Name className="hidden h-5 sm:block" />
         </Link>

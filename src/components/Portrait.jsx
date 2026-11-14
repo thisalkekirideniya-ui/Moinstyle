@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { settle } from './Photo.jsx'
+import { imageSrc } from '../data/helpers.js'
 
-const initialsOf = (name) =>
+const initialsOf = (name = '') =>
   name.replace(/^(mr|mrs|ms|miss|dr)\.?\s+/i, '').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
 // A team portrait: a file in /images/team/ (with extension) or a site image name. Until a photo is added (or if it fails to load), shows the person's initials.
@@ -15,7 +16,7 @@ export default function Portrait({ photo, name, className = '' }) {
       {show ? (
         <motion.img
           variants={settle}
-          src={/\.\w+$/.test(photo) ? `/images/team/${photo}` : `/images/${photo}-800.webp`}
+          src={imageSrc(photo, 800)}
           alt={name}
           loading="lazy"
           decoding="async"

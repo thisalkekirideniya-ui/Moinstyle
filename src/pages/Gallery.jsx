@@ -6,7 +6,8 @@ import { Picture } from '../components/Photo.jsx'
 import { useApp } from '../components/AppContext.jsx'
 import { soft } from '../components/Motion.jsx'
 import usePageTitle from '../components/usePageTitle.js'
-import { gallery, galleryFilters } from '../data/content.js'
+import { useContent } from '../components/ContentContext.jsx'
+import { imageSrc } from '../data/helpers.js'
 
 function Lightbox({ items, index, direction, onClose, onStep, onPick }) {
   const item = items[index]
@@ -42,7 +43,7 @@ function Lightbox({ items, index, direction, onClose, onStep, onPick }) {
       <div className="min-h-0 flex-1 overflow-hidden px-4">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
-            key={item.name}
+            key={index}
             className="flex size-full items-center justify-center"
             custom={direction}
             variants={{
@@ -63,13 +64,13 @@ function Lightbox({ items, index, direction, onClose, onStep, onPick }) {
         <div className="no-scrollbar hidden justify-center gap-2 overflow-x-auto px-4 pt-3 md:flex">
           {items.map((entry, i) => (
             <button
-              key={entry.name}
+              key={i}
               type="button"
               aria-label={`Show ${entry.alt}`}
               onClick={() => onPick(i)}
               className={`size-14 shrink-0 overflow-hidden transition-opacity duration-300 ${i === index ? 'opacity-100 outline outline-1 outline-paper' : 'opacity-45 hover:opacity-80'}`}
             >
-              <img src={`/images/${entry.name}-800.webp`} alt="" loading="lazy" className="size-full object-cover" />
+              <img src={imageSrc(entry.name, 800)} alt="" loading="lazy" className="size-full object-cover" />
             </button>
           ))}
         </div>
@@ -85,13 +86,17 @@ function Lightbox({ items, index, direction, onClose, onStep, onPick }) {
 
 export default function Gallery() {
   usePageTitle('Gallery')
+  const { gallery: library, pages } = useContent()
+  const page = pages.gallery
+  const gallery = library.items
+  const galleryFilters = ['All', ...library.filters]
   const { lockScroll } = useApp()
   const [filter, setFilter] = useState('All')
   const [[open, direction], setOpen] = useState([null, 1])
 
   const items = useMemo(
     () => (filter === 'All' ? gallery : gallery.filter((item) => item.cat === filter)),
-    [filter],
+    [filter, gallery],
   )
 
   const lightboxOpen = open !== null
@@ -110,7 +115,7 @@ export default function Gallery() {
 
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Our work" text="A look at the hair, beauty and bridal styling we love." image="bride-02" position="50% 14%" alt="Bride in a silk saree" />
+      <PageHero {...page.hero} />
 
       <section className="bg-paper px-3 pb-20 sm:px-5">
         <div role="group" aria-label="Filter gallery" className="no-scrollbar sticky top-20 z-10 -mx-3 mb-6 flex gap-2 overflow-x-auto bg-paper px-4 py-4 sm:-mx-5 sm:justify-center">
@@ -125,7 +130,7 @@ export default function Gallery() {
               {filter === name && (
                 <motion.span layoutId="gallery-filter" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.5, ease: soft }} />
               )}
-              <span className="relative">{name}</span>
+              <span className="relative">{name === 'All' ? page.allLabel : name}</span>
             </button>
           ))}
         </div>
@@ -133,7 +138,7 @@ export default function Gallery() {
         <div key={filter} className="columns-2 gap-3 sm:gap-4 lg:columns-3 xl:columns-4">
           {items.map((item, index) => (
             <motion.button
-              key={item.name}
+              key={`${item.name}-${index}`}
               type="button"
               aria-label={`Open image: ${item.alt}`}
               onClick={() => setOpen([index, 1])}
@@ -157,7 +162,7 @@ export default function Gallery() {
         </div>
       </section>
 
-      <CtaBand title="Love what you see?" image="hair-02" alt="Stylist finishing a client's hair" />
+      <CtaBand {...page.cta} />
 
       <AnimatePresence>
         {lightboxOpen && <Lightbox items={items} index={open} direction={direction} onClose={close} onStep={step} onPick={pick} />}

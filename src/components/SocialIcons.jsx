@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
-import { site } from '../data/site.js'
+import { useContent } from './ContentContext.jsx'
+import { whatsappDigits } from '../data/helpers.js'
 import { soft } from './Motion.jsx'
 
 const glyphs = {
@@ -20,15 +21,15 @@ const glyphs = {
   ),
 }
 
-// Every network shows; one becomes a link as soon as its URL is set in site.js.
-const links = [
-  ['Instagram', site.instagram],
-  ['Facebook', site.facebook],
-  ['TikTok', site.tiktok],
-  ['WhatsApp', site.whatsapp && `https://wa.me/${site.whatsapp}`],
-]
-
 export default function SocialIcons({ className = '' }) {
+  const { site } = useContent()
+  // Every network shows; one becomes a link as soon as its URL is set in the admin panel.
+  const links = [
+    ['Instagram', site.instagram],
+    ['Facebook', site.facebook],
+    ['TikTok', site.tiktok],
+    ['WhatsApp', whatsappDigits(site) && `https://wa.me/${whatsappDigits(site)}`],
+  ]
   return (
     <motion.ul
       className={`flex gap-3 ${className}`}

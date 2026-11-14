@@ -9,14 +9,14 @@ import Photo from '../components/Photo.jsx'
 import { useApp } from '../components/AppContext.jsx'
 import { FadeUp, RevealLines } from '../components/Motion.jsx'
 import usePageTitle from '../components/usePageTitle.js'
-import { services } from '../data/content.js'
+import { useContent } from '../components/ContentContext.jsx'
 
 // Header (80px) plus the sticky category bar (64px).
 const BAR_OFFSET = -144
 
-function Category({ service, index }) {
+function Category({ service, index, bookLabel }) {
   const dark = index % 2 === 1
-  const [first, second, third, fourth, fifth, sixth] = service.images
+  const [first, second, third, fourth, fifth, sixth] = service.images || []
   const muted = dark ? 'text-paper/70' : 'text-ash'
 
   return (
@@ -26,18 +26,20 @@ function Category({ service, index }) {
     >
       <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
         <div className={`grid grid-cols-6 gap-3 sm:gap-4 lg:col-span-7 ${dark ? 'lg:order-2' : ''}`}>
-          <Photo name={first} alt={service.alts[0]} sizes="(min-width: 1024px) 40vw, 66vw" hover className="col-span-4 aspect-4/5" />
-          <div className="col-span-2 flex flex-col justify-end">
-            <Photo name={second} alt={service.alts[1]} sizes="20vw" hover className="aspect-3/4" />
-          </div>
-          <Photo name={third} alt={service.alts[2]} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 aspect-[16/8]" />
-          {fourth && <Photo name={fourth} alt={service.alts[3]} sizes="(min-width: 1024px) 20vw, 50vw" hover className="col-span-3 aspect-3/4" />}
-          {fifth && (
-            <div className="col-span-3 flex flex-col justify-center">
-              <Photo name={fifth} alt={service.alts[4]} sizes="(min-width: 1024px) 20vw, 50vw" hover className="aspect-square" />
+          {first && <Photo name={first.name} alt={first.alt} sizes="(min-width: 1024px) 40vw, 66vw" hover className={`${second ? 'col-span-4' : 'col-span-6'} aspect-4/5`} />}
+          {second && (
+            <div className="col-span-2 flex flex-col justify-end">
+              <Photo name={second.name} alt={second.alt} sizes="20vw" hover className="aspect-3/4" />
             </div>
           )}
-          {sixth && <Photo name={sixth} alt={service.alts[5]} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 aspect-video" />}
+          {third && <Photo name={third.name} alt={third.alt} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 aspect-[16/8]" />}
+          {fourth && <Photo name={fourth.name} alt={fourth.alt} sizes="(min-width: 1024px) 20vw, 50vw" hover className="col-span-3 aspect-3/4" />}
+          {fifth && (
+            <div className="col-span-3 flex flex-col justify-center">
+              <Photo name={fifth.name} alt={fifth.alt} sizes="(min-width: 1024px) 20vw, 50vw" hover className="aspect-square" />
+            </div>
+          )}
+          {sixth && <Photo name={sixth.name} alt={sixth.alt} sizes="(min-width: 1024px) 40vw, 100vw" hover className="col-span-6 aspect-video" />}
         </div>
 
         <div className={`lg:sticky lg:top-40 lg:col-span-5 ${dark ? 'lg:order-1' : ''}`}>
@@ -46,9 +48,9 @@ function Category({ service, index }) {
           <FadeUp>
             <p className={`mt-3 max-w-md leading-relaxed ${muted}`}>{service.blurb}</p>
           </FadeUp>
-          <PriceList items={service.items} className="mt-6" />
+          <PriceList service={service} dark={dark} className="mt-6" />
           <FadeUp className="mt-8">
-            <Button to="/contact" tone={dark ? 'dark' : 'light'}>Book {service.name.toLowerCase()}</Button>
+            <Button to="/contact" tone={dark ? 'dark' : 'light'}>{bookLabel} {service.name.toLowerCase()}</Button>
           </FadeUp>
         </div>
       </div>
@@ -58,9 +60,11 @@ function Category({ service, index }) {
 
 export default function Services() {
   usePageTitle('Services')
+  const { services, pages } = useContent()
+  const page = pages.services
   const { hash } = useLocation()
   const { ready, scrollToElement } = useApp()
-  const [active, setActive] = useState(services[0].slug)
+  const [active, setActive] = useState(services[0]?.slug)
 
   const jump = (slug) => {
     const element = document.getElementById(slug)
@@ -79,13 +83,16 @@ export default function Services() {
       (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
       { rootMargin: '-30% 0px -65% 0px' },
     )
-    services.forEach((service) => observer.observe(document.getElementById(service.slug)))
+    services.forEach((service) => {
+      const element = document.getElementById(service.slug)
+      if (element) observer.observe(element)
+    })
     return () => observer.disconnect()
-  }, [])
+  }, [services])
 
   return (
     <>
-      <PageHero eyebrow="Services" title="Services & prices" text="Choose from our full menu of hair, beauty, bridal and grooming." image="hair-07" alt="Client having their hair styled in the salon" />
+      <PageHero {...page.hero} />
 
       <nav aria-label="Service categories" className="sticky top-20 z-20 border-b border-ink/10 bg-paper">
         <div className="no-scrollbar gutter flex h-16 items-center gap-7 overflow-x-auto sm:justify-center sm:gap-10">
@@ -107,14 +114,9 @@ export default function Services() {
       </nav>
 
       {services.map((service, index) => (
-        <Category key={service.slug} service={service} index={index} />
+        <Category key={service.slug || index} service={service} index={index} bookLabel={page.bookLabel} />
       ))}
-      <CtaBand
-        title="Not sure where to start?"
-        text="Prices are a guide and can vary with hair length and condition. Tell us what you have in mind and we will help you choose."
-        image="hair-04"
-        alt="Stylist working on a client's hair"
-      />
+      <CtaBand {...page.cta} />
     </>
   )
 }
