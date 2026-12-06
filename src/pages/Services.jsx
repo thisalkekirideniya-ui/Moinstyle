@@ -95,10 +95,9 @@ export default function Services() {
     <>
       <PageHero {...page.hero} />
 
-      <ServiceSearch services={services} onJump={jump} />
-
       <nav aria-label="Service categories" className="sticky top-20 z-20 border-b border-ink/10 bg-paper">
-        <div className="no-scrollbar gutter flex h-16 items-center gap-7 overflow-x-auto sm:justify-center sm:gap-10">
+        <div className="gutter flex h-16 items-center gap-4">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-7 overflow-x-auto sm:gap-10 lg:justify-center">
           {services.map((service) => (
             <button
               key={service.slug}
@@ -113,6 +112,8 @@ export default function Services() {
               )}
             </button>
           ))}
+        </div>
+        <ServiceSearch services={services} onJump={jump} />
         </div>
       </nav>
 
