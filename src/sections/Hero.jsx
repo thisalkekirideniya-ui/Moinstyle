@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
 import Button from '../components/Button.jsx'
-import RotatingBadge from '../components/RotatingBadge.jsx'
 import { useApp } from '../components/AppContext.jsx'
 import { Picture } from '../components/Photo.jsx'
 import { luxe, soft } from '../components/Motion.jsx'
@@ -123,15 +122,6 @@ export default function Hero() {
           </div>
         )}
       </div>
-
-      <motion.div
-        className="gutter absolute right-0 bottom-28 z-10 hidden lg:block"
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={ready ? { opacity: 1, scale: 1 } : undefined}
-        transition={{ duration: 1, ease: soft, delay: 1 }}
-      >
-        <RotatingBadge />
-      </motion.div>
 
       <motion.div
         className="gutter absolute inset-x-0 bottom-6 grid gap-3 sm:gap-6"
