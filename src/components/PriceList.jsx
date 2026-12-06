@@ -1,7 +1,7 @@
 import { Stagger, StaggerItem } from './Motion.jsx'
 import { lkr } from '../data/helpers.js'
 
-const hasPrice = (value) => value !== '' && value !== null && value !== undefined && Number(value) > 0
+export const hasPrice = (value) => value !== '' && value !== null && value !== undefined && Number(value) > 0
 
 // Older content kept one flat `items` list per category; treat it as a single group.
 export const groupsOf = (service) =>

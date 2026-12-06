@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx'
 import CtaBand from '../components/CtaBand.jsx'
 import PageHero from '../components/PageHero.jsx'
 import PriceList from '../components/PriceList.jsx'
+import ServiceSearch from '../components/ServiceSearch.jsx'
 import Photo from '../components/Photo.jsx'
 import { useApp } from '../components/AppContext.jsx'
 import { FadeUp, RevealLines } from '../components/Motion.jsx'
@@ -93,6 +94,8 @@ export default function Services() {
   return (
     <>
       <PageHero {...page.hero} />
+
+      <ServiceSearch services={services} onJump={jump} />
 
       <nav aria-label="Service categories" className="sticky top-20 z-20 border-b border-ink/10 bg-paper">
         <div className="no-scrollbar gutter flex h-16 items-center gap-7 overflow-x-auto sm:justify-center sm:gap-10">
