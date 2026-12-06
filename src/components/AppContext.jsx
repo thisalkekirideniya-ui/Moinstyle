@@ -29,8 +29,8 @@ export function AppProvider({ children }) {
     lenis.current?.scrollTo(0, { immediate: true, force: true })
   }, [])
 
-  const scrollToElement = useCallback((element, offset = -80) => {
-    if (lenis.current) lenis.current.scrollTo(element, { offset, duration: 1.4 })
+  const scrollToElement = useCallback((element, offset = -80, duration = 1.4) => {
+    if (lenis.current) lenis.current.scrollTo(element, { offset, duration })
     else window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY + offset })
   }, [])
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import CtaBand from '../components/CtaBand.jsx'
 import PageHero from '../components/PageHero.jsx'
@@ -90,8 +90,17 @@ export default function Gallery() {
   const page = pages.gallery
   const gallery = library.items
   const galleryFilters = ['All', ...library.filters]
-  const { lockScroll } = useApp()
+  const { lockScroll, scrollToElement } = useApp()
   const [filter, setFilter] = useState('All')
+  const section = useRef(null)
+
+  // A new filter shows a shorter or longer list, so bring the visitor back to its first
+  // photos. Only when they've scrolled past the top of the gallery: otherwise stay put.
+  const chooseFilter = (name) => {
+    setFilter(name)
+    const top = section.current?.getBoundingClientRect().top ?? 0
+    if (top < 0) scrollToElement(section.current, -80, 0.9)
+  }
   const [[open, direction], setOpen] = useState([null, 1])
 
   const items = useMemo(
@@ -117,14 +126,14 @@ export default function Gallery() {
     <>
       <PageHero {...page.hero} />
 
-      <section className="bg-paper px-3 pb-20 sm:px-5">
+      <section ref={section} className="bg-paper px-3 pb-20 sm:px-5">
         <div role="group" aria-label="Filter gallery" className="no-scrollbar sticky top-20 z-10 -mx-3 mb-6 flex gap-2 overflow-x-auto bg-paper px-4 py-4 sm:-mx-5 sm:justify-center">
           {galleryFilters.map((name) => (
             <button
               key={name}
               type="button"
               aria-pressed={filter === name}
-              onClick={() => setFilter(name)}
+              onClick={() => chooseFilter(name)}
               className={`eyebrow relative shrink-0 rounded-full px-5 py-2.5 transition-colors duration-300 ${filter === name ? 'text-paper' : 'text-ash hover:text-ink'}`}
             >
               {filter === name && (
