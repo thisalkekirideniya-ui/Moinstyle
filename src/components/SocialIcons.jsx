@@ -3,7 +3,7 @@ import { useContent } from './ContentContext.jsx'
 import { whatsappDigits } from '../data/helpers.js'
 import { soft } from './Motion.jsx'
 
-const glyphs = {
+export const glyphs = {
   Instagram: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="5" />

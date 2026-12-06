@@ -123,6 +123,9 @@ function BookingForm() {
           )}
         </AnimatePresence>
       </motion.div>
+      <motion.p variants={row} className="text-xs leading-relaxed text-ash sm:col-span-2">
+        We use your details only to arrange your appointment, and we never share them.
+      </motion.p>
     </motion.form>
   )
 }

@@ -9,6 +9,7 @@ import './index.css'
 import App from './App.jsx'
 import { ContentProvider } from './components/ContentContext.jsx'
 import { defaultContent, withDefaults } from './data/defaultContent.js'
+import { addStructuredData } from './data/structuredData.js'
 
 // The site's words, prices and photos come from the admin server. If it can't be
 // reached in time, the built-in content is shown instead so the site never breaks.
@@ -29,6 +30,7 @@ async function loadContent() {
 loadContent().then((content) => {
   const description = document.querySelector('meta[name="description"]')
   if (description && content.seo?.description) description.setAttribute('content', content.seo.description)
+  addStructuredData(content)
 
   createRoot(document.getElementById('root')).render(
     <StrictMode>
