@@ -5,7 +5,7 @@ import Button from '../components/Button.jsx'
 import Icon from '../components/Icons.jsx'
 import Photo, { Picture } from '../components/Photo.jsx'
 import RotatingBadge from '../components/RotatingBadge.jsx'
-import { FadeUp, RevealLines, SectionHeading, Stagger, StaggerItem, Wipe, soft } from '../components/Motion.jsx'
+import { FadeUp, RevealLines, SectionHeading, Stagger, StaggerItem, Wipe, luxe, soft } from '../components/Motion.jsx'
 import { useContent } from '../components/ContentContext.jsx'
 import { hasRealPhone, hoursText, spanClass, telHref } from '../data/helpers.js'
 
@@ -49,35 +49,59 @@ export function Welcome() {
   )
 }
 
+// One service tile. Each tile watches the viewport itself, so tiles further down the page
+// play when they arrive rather than all at once. The photo is revealed in one move: the
+// frame wipes up while the photo settles from a slight zoom, then the caption rises.
+function ServiceCard({ service, index }) {
+  const delay = (index % 4) * 0.1
+  return (
+    <motion.div initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.25 }}>
+      <Link to={`/services#${service.slug}`} className="group relative block aspect-4/5 overflow-hidden bg-neutral-900">
+        <motion.div
+          className="absolute inset-0 overflow-hidden"
+          variants={{ hidden: { clipPath: 'inset(100% 0% 0% 0%)' }, shown: { clipPath: 'inset(0% 0% 0% 0%)' } }}
+          transition={{ duration: 1.2, ease: luxe, delay }}
+        >
+          <motion.div
+            className="size-full"
+            variants={{ hidden: { scale: 1.15 }, shown: { scale: 1 } }}
+            transition={{ duration: 1.6, ease: soft, delay }}
+          >
+            <Picture
+              name={service.cover}
+              alt=""
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              fadeIn
+              className="zoom-hover size-full object-cover object-top"
+            />
+          </motion.div>
+          <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:opacity-70" />
+        </motion.div>
+        <motion.div
+          className="absolute inset-x-0 bottom-0 p-4 sm:p-5"
+          variants={{ hidden: { opacity: 0, y: 16 }, shown: { opacity: 1, y: 0 } }}
+          transition={{ duration: 0.8, ease: soft, delay: delay + 0.6 }}
+        >
+          <h3 className="display display-lg">{service.name}</h3>
+          <p className="mt-1 text-sm text-paper/75">{service.line}</p>
+          <span className="mt-3 block h-px w-0 bg-paper transition-[width] duration-700 ease-luxe group-hover:w-full" />
+        </motion.div>
+      </Link>
+    </motion.div>
+  )
+}
+
 export function ServiceGrid() {
   const { services, pages } = useContent()
   const s = pages.home.services
   return (
     <section className={`gutter bg-ink text-paper ${space}`}>
       <SectionHeading dark center eyebrow={s.eyebrow} title={s.title} text={s.text} />
-      <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {services.map((service) => (
-          <StaggerItem key={service.slug}>
-            <Link to={`/services#${service.slug}`} className="group relative block aspect-4/5 overflow-hidden">
-              <Wipe className="absolute inset-0">
-                <Picture
-                  name={service.cover}
-                  alt=""
-                  sizes="(min-width: 1024px) 25vw, 50vw"
-                  animated="inherit"
-                  className="zoom-hover size-full object-cover object-top"
-                />
-              </Wipe>
-              <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:opacity-70" />
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                <h3 className="display display-lg">{service.name}</h3>
-                <p className="mt-1 text-sm text-paper/75">{service.line}</p>
-                <span className="mt-3 block h-px w-0 bg-paper transition-[width] duration-700 ease-luxe group-hover:w-full" />
-              </div>
-            </Link>
-          </StaggerItem>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {services.map((service, index) => (
+          <ServiceCard key={service.slug} service={service} index={index} />
         ))}
-        <StaggerItem>
+        <FadeUp delay={(services.length % 4) * 0.1}>
           <Link
             to="/services"
             className="group flex aspect-4/5 flex-col justify-end border border-paper/25 p-4 transition-colors duration-500 hover:bg-paper hover:text-ink sm:p-5"
@@ -85,8 +109,8 @@ export function ServiceGrid() {
             <span className="display display-lg">All services</span>
             <span className="eyebrow mt-3 transition-transform duration-500 group-hover:translate-x-1">View more →</span>
           </Link>
-        </StaggerItem>
-      </Stagger>
+        </FadeUp>
+      </div>
     </section>
   )
 }

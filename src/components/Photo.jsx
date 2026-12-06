@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { luxe } from './Motion.jsx'
 import { imageSrc, imageSrcSet } from '../data/helpers.js'
@@ -12,8 +12,22 @@ export const settle = {
 
 // `animated`: 'self' runs the settle when the image itself scrolls into view;
 // 'inherit' follows a parent that switches between 'hidden' and 'shown'.
-export function Picture({ name, alt = '', className = '', sizes = '100vw', priority = false, style, animated }) {
+// `fadeIn` keeps the photo invisible until it has finished loading, then fades it in,
+// so a slow photo never pops in halfway through an animation.
+export function Picture({ name, alt = '', className = '', sizes = '100vw', priority = false, style, animated, fadeIn = false }) {
   const Tag = animated ? motion.img : 'img'
+  const [loaded, setLoaded] = useState(false)
+  // A photo already in the browser cache may finish before React attaches onLoad.
+  const watch = useCallback((img) => {
+    if (img?.complete && img.naturalWidth) setLoaded(true)
+  }, [])
+  const fade = fadeIn
+    ? {
+        ref: watch,
+        onLoad: () => setLoaded(true),
+        style: { ...style, opacity: loaded ? 1 : 0, transition: 'opacity 0.7s ease, scale 0.9s var(--ease-luxe)' },
+      }
+    : { style }
   const motionProps =
     animated === 'self'
       ? { variants: settle, initial: 'hidden', whileInView: 'shown', viewport: { once: true, amount: 0.05 } }
@@ -27,7 +41,7 @@ export function Picture({ name, alt = '', className = '', sizes = '100vw', prior
       srcSet={imageSrcSet(name)}
       sizes={sizes}
       alt={alt}
-      style={style}
+      {...fade}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       draggable={false}
