@@ -11,9 +11,10 @@ import { useApp } from '../components/AppContext.jsx'
 import { FadeUp, RevealLines } from '../components/Motion.jsx'
 import usePageTitle from '../components/usePageTitle.js'
 import { useContent } from '../components/ContentContext.jsx'
+import { headerHeight } from '../data/helpers.js'
 
-// Header (80px) plus the sticky category bar (64px).
-const BAR_OFFSET = -144
+// Header plus the sticky category bar (64px).
+const barOffset = () => -(headerHeight() + 64)
 
 function Category({ service, index, bookLabel }) {
   const dark = index % 2 === 1
@@ -69,7 +70,7 @@ export default function Services() {
 
   const jump = (slug) => {
     const element = document.getElementById(slug)
-    if (element) scrollToElement(element, BAR_OFFSET)
+    if (element) scrollToElement(element, barOffset())
   }
 
   useEffect(() => {
@@ -95,9 +96,9 @@ export default function Services() {
     <>
       <PageHero {...page.hero} />
 
-      <nav aria-label="Service categories" className="sticky top-20 z-20 border-b border-ink/10 bg-paper">
+      <nav aria-label="Service categories" className="sticky top-16 z-20 border-b sm:top-20 border-ink/10 bg-paper">
         <div className="gutter flex h-16 items-center gap-4">
-        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-7 overflow-x-auto sm:gap-10 lg:justify-center">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-6 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:gap-10 lg:justify-center lg:pr-0 lg:[mask-image:none]">
           {services.map((service) => (
             <button
               key={service.slug}

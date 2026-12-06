@@ -7,7 +7,7 @@ import { useApp } from '../components/AppContext.jsx'
 import { soft } from '../components/Motion.jsx'
 import usePageTitle from '../components/usePageTitle.js'
 import { useContent } from '../components/ContentContext.jsx'
-import { imageSrc } from '../data/helpers.js'
+import { headerHeight, imageSrc } from '../data/helpers.js'
 
 function Lightbox({ items, index, direction, onClose, onStep, onPick }) {
   const item = items[index]
@@ -99,7 +99,7 @@ export default function Gallery() {
   const chooseFilter = (name) => {
     setFilter(name)
     const top = section.current?.getBoundingClientRect().top ?? 0
-    if (top < 0) scrollToElement(section.current, -80, 0.9)
+    if (top < 0) scrollToElement(section.current, -headerHeight(), 0.9)
   }
   const [[open, direction], setOpen] = useState([null, 1])
 
@@ -127,7 +127,7 @@ export default function Gallery() {
       <PageHero {...page.hero} />
 
       <section ref={section} className="bg-paper px-3 pb-20 sm:px-5">
-        <div role="group" aria-label="Filter gallery" className="no-scrollbar sticky top-20 z-10 -mx-3 mb-6 flex gap-2 overflow-x-auto bg-paper px-4 py-4 sm:-mx-5 sm:justify-center">
+        <div role="group" aria-label="Filter gallery" className="no-scrollbar sticky top-16 z-10 sm:top-20 -mx-3 mb-6 flex gap-2 overflow-x-auto bg-paper px-4 py-4 sm:-mx-5 sm:justify-center">
           {galleryFilters.map((name) => (
             <button
               key={name}

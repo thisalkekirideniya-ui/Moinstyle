@@ -41,3 +41,7 @@ export function imageSrc(name, width = 1600) {
   return `/images/${name}${width <= 800 ? '-800' : ''}.webp`
 }
 export const imageSrcSet = (name) => `${imageSrc(name, 800)} 800w, ${imageSrc(name, 1600)} 1600w`
+
+// Height of the fixed header once the page has scrolled: 64px on phones, 80px from
+// the sm breakpoint up (see Header.jsx). Sticky bars sit just below it.
+export const headerHeight = () => (window.matchMedia('(min-width: 640px)').matches ? 80 : 64)
