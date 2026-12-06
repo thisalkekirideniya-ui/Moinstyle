@@ -199,7 +199,7 @@ export function TrendingLooks() {
             <StaggerItem key={i} className="w-[62vw] shrink-0 snap-start sm:w-[34vw] lg:w-[22vw]">
               <div className="group">
                 <Wipe className="relative aspect-3/4 overflow-hidden">
-                  <Picture name={name} alt={label} sizes="(min-width: 1024px) 22vw, 62vw" animated="inherit" className="zoom-hover size-full object-cover" />
+                  <Picture name={name} alt={label} sizes="(min-width: 1024px) 22vw, 62vw" animated="inherit" fadeIn className="zoom-hover size-full object-cover" />
                 </Wipe>
                 <p className="display display-md mt-3">{label}</p>
               </div>
@@ -247,7 +247,7 @@ export function ForHerHim() {
       {offers.map((offer, index) => (
         <Link key={index} to={offer.to || '/services'} className="group relative block h-[62svh] overflow-hidden bg-ink md:h-[80svh]">
           <Wipe from={index === 0 ? 'right' : 'left'} duration={1.5} className="absolute inset-0">
-            <Picture name={offer.image} alt={offer.alt} sizes="(min-width: 768px) 50vw, 100vw" animated="inherit" className="zoom-hover size-full object-cover object-top" />
+            <Picture name={offer.image} alt={offer.alt} sizes="(min-width: 768px) 50vw, 100vw" animated="inherit" fadeIn className="zoom-hover size-full object-cover object-top" />
             <div className="absolute inset-0 bg-linear-to-t from-ink/75 via-transparent to-transparent" />
           </Wipe>
           <div className="absolute bottom-8 left-[clamp(1rem,4vw,3.5rem)] text-paper">
@@ -273,7 +273,7 @@ export function RecentWork() {
           <StaggerItem key={i} className={spanClass[span] ?? ''}>
             <Link to="/gallery" className="group relative block size-full overflow-hidden">
               <Wipe className="absolute inset-0">
-                <Picture name={name} alt={alt} sizes="(min-width: 1024px) 50vw, 100vw" animated="inherit" className="zoom-hover size-full object-cover" />
+                <Picture name={name} alt={alt} sizes="(min-width: 1024px) 50vw, 100vw" animated="inherit" fadeIn className="zoom-hover size-full object-cover" />
               </Wipe>
               <div className="absolute inset-0 grid place-items-center bg-ink/0 text-paper opacity-0 transition duration-500 group-hover:bg-ink/35 group-hover:opacity-100">
                 <span className="eyebrow">View</span>

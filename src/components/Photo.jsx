@@ -91,6 +91,7 @@ export default function Photo({
             sizes={sizes}
             priority={priority}
             animated={reveal ? 'inherit' : undefined}
+            fadeIn={!priority}
             className={`size-full ${hover ? 'zoom-hover' : ''} ${imageClassName}`}
           />
         </motion.div>

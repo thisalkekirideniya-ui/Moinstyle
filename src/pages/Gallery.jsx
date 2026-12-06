@@ -152,6 +152,7 @@ export default function Gallery() {
                 name={item.name}
                 sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
                 animated="self"
+                fadeIn
                 className="zoom-hover block h-auto w-full"
               />
               <span className="absolute inset-0 flex items-end bg-linear-to-t from-ink/75 to-transparent p-4 text-left text-sm text-paper opacity-0 transition-opacity duration-500 group-hover:opacity-100">
