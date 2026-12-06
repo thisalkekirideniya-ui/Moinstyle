@@ -51,13 +51,13 @@ export default function FloatingBook() {
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp"
             title="Chat with us on WhatsApp"
-            className="relative grid size-13 place-items-center rounded-full border border-paper/30 bg-ink text-paper shadow-lg transition-transform duration-300 hover:-translate-y-0.5"
+            className="relative grid size-13 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#1EBE5A]"
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: soft, delay: 0.4 }}
           >
-            <span aria-hidden className="absolute inset-0 animate-ping rounded-full border border-ink/40 [animation-duration:2.4s]" />
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-6" aria-hidden>
+            <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[#25D366]/40 [animation-duration:2.4s]" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="relative size-6" aria-hidden>
               {glyphs.WhatsApp}
             </svg>
           </motion.a>
