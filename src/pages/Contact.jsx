@@ -9,6 +9,7 @@ import { SectionHeading, Stagger, StaggerItem, Wipe, soft } from '../components/
 import usePageTitle from '../components/usePageTitle.js'
 import { useContent } from '../components/ContentContext.jsx'
 import { hasRealPhone, hoursText, socialsOf, telHref, whatsappDigits } from '../data/helpers.js'
+import { apiUrl } from '../data/api.js'
 
 // Use the exact Google embed link once it's set in the admin panel; until then, search by name.
 const mapSrcFor = (site) => site.mapEmbedUrl
@@ -87,7 +88,7 @@ function BookingForm() {
 
     let saved = false
     try {
-      const response = await fetch('/api/bookings', {
+      const response = await fetch(apiUrl('bookings'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
