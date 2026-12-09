@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import emailjs from '@emailjs/browser'
 import { AnimatePresence, motion } from 'motion/react'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/Button.jsx'
@@ -45,16 +46,45 @@ function BookingForm() {
 
   const set = (field) => (event) => setForm({ ...form, [field]: event.target.value })
 
-  // Every request is saved to the admin panel's Bookings inbox. If a WhatsApp number
-  // is set, the request also opens in WhatsApp, ready to send.
+  // Email every request to the studio, save it to the admin inbox, and optionally
+  // open WhatsApp with the request ready to send.
   const submit = async (event) => {
     event.preventDefault()
     if (status === 'sending') return
+    const { VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_TO_EMAIL } = import.meta.env
+    if (!VITE_EMAILJS_SERVICE_ID || !VITE_EMAILJS_TEMPLATE_ID || !VITE_EMAILJS_PUBLIC_KEY || !VITE_EMAILJS_TO_EMAIL) {
+      console.error('EmailJS booking delivery is not configured.')
+      setStatus('offline')
+      return
+    }
+
     const whatsapp = whatsappDigits(site)
     // Open the WhatsApp tab straight away: browsers block pop-ups opened after a wait.
     const tab = whatsapp ? window.open('', '_blank') : null
     if (tab) tab.opener = null
     setStatus('sending')
+
+    try {
+      await emailjs.send(
+        VITE_EMAILJS_SERVICE_ID,
+        VITE_EMAILJS_TEMPLATE_ID,
+        {
+          to_email: VITE_EMAILJS_TO_EMAIL,
+          name: form.name,
+          phone: form.phone,
+          service: form.service || 'Not specified',
+          date: form.date || 'Not specified',
+          message: form.message || 'No additional notes',
+        },
+        { publicKey: VITE_EMAILJS_PUBLIC_KEY },
+      )
+    } catch (error) {
+      console.error('Could not email the booking request through EmailJS.', error)
+      if (tab) tab.close()
+      setStatus('offline')
+      return
+    }
+
     let saved = false
     try {
       const response = await fetch('/api/bookings', {
@@ -63,14 +93,18 @@ function BookingForm() {
         body: JSON.stringify(form),
       })
       saved = response.ok
-    } catch {
-      saved = false
+      if (!response.ok) console.error(`Could not save booking request to the admin inbox (HTTP ${response.status}).`)
+    } catch (error) {
+      console.error('Could not save booking request to the admin inbox.', error)
     }
+
+    setStatus(saved ? (whatsapp ? 'sent' : 'saved') : (whatsapp ? 'email-sent-whatsapp' : 'email-sent'))
+    setForm(blank)
+
     if (!whatsapp) {
-      setStatus(saved ? 'saved' : 'offline')
-      if (saved) setForm(blank)
       return
     }
+
     const message = [
       'Hello, I would like to book an appointment.',
       `Name: ${form.name}`,
@@ -82,8 +116,6 @@ function BookingForm() {
     const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`
     if (tab) tab.location.href = url
     else window.open(url, '_blank', 'noopener')
-    setStatus('sent')
-    setForm(blank)
   }
 
   return (
@@ -116,8 +148,10 @@ function BookingForm() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: soft }}
             >
-              {status === 'sent' && 'Thank you. Your request has opened in WhatsApp, ready to send.'}
+              {status === 'sent' && 'Thank you. Your request was emailed to the studio and has opened in WhatsApp, ready to send.'}
               {status === 'saved' && booking.successMessage}
+              {status === 'email-sent' && 'Your request was emailed to the studio, but could not be saved to the booking inbox.'}
+              {status === 'email-sent-whatsapp' && 'Your request was emailed to the studio and opened in WhatsApp, but could not be saved to the booking inbox.'}
               {status === 'offline' && 'Sorry, we could not send your request just now. Please call the studio to book.'}
             </motion.p>
           )}
